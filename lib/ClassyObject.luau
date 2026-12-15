@@ -470,7 +470,11 @@ function Classy.Apply<T>(self: Classy<T>, Inst: Instance, Metadata: { [string]: 
 	PendingMap[Inst] = Pending
 
 	if Metadata then
-		Inst:SetAttribute(`_{string.lower(self.Tag)}_metadata`, HttpService:JSONEncode(Metadata))
+		-- Clear instead of writing an empty table, so a stale attribute doesn't linger
+		Inst:SetAttribute(
+			`_{string.lower(self.Tag)}_metadata`,
+			if next(Metadata) then HttpService:JSONEncode(Metadata) else nil
+		)
 	end
 	
 	if self.Logging then
